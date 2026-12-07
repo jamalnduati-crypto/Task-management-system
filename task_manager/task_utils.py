@@ -1,27 +1,21 @@
 """Functions for adding, completing, viewing and measuring tasks."""
 
 from task_manager.validation import (
-    validate_task_title,
-    validate_task_description,
     validate_due_date,
+    validate_task_description,
+    validate_task_title,
 )
 
 
 def add_task(tasks, title, description, due_date):
-    """Validate the input and add a new task.
-
-    Returns (True, message) on success, or (False, error_message) on failure.
-    """
-    for is_valid, error in (
-        validate_task_title(title),
-        validate_task_description(description),
-        validate_due_date(due_date),
-    ):
-        if not is_valid:
-            return False, error
-
-    if any(task["title"].lower() == title.strip().lower() for task in tasks):
-        return False, "A task with that title already exists."
+    """Validate the input and add a new task. Returns True if it was added."""
+    try:
+        validate_task_title(title)
+        validate_task_description(description)
+        validate_due_date(due_date)
+    except ValueError as error:
+        print(f"Error: {error}")
+        return False
 
     tasks.append({
         "title": title.strip(),
@@ -29,7 +23,8 @@ def add_task(tasks, title, description, due_date):
         "due_date": due_date.strip(),
         "completed": False,
     })
-    return True, f"Task '{title.strip()}' added."
+    print("Task added successfully.")
+    return True
 
 
 def mark_task_as_complete(tasks, title):
@@ -37,7 +32,9 @@ def mark_task_as_complete(tasks, title):
     for task in tasks:
         if task["title"].lower() == title.strip().lower():
             task["completed"] = True
+            print("Task marked as complete.")
             return True
+    print("Task not found.")
     return False
 
 
@@ -47,8 +44,7 @@ def view_pending_tasks(tasks):
     if not pending:
         print("No pending tasks.")
     for number, task in enumerate(pending, start=1):
-        print(f"{number}. {task['title']} (due {task['due_date']})")
-        print(f"   {task['description']}")
+        print(f"{number}. {task['title']} - {task['description']} (due {task['due_date']})")
     return pending
 
 
